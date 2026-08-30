@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Inside the Feed — an interactive visualization of how social media algorithms shape what we see." />
+<title>Inside the Feed</title>
+<style>
+:root{--bg:#07111f;--panel:#0d1b2d;--panel2:#12243a;--text:#f4f7fb;--muted:#91a4bc;--cyan:#42e8e0;--violet:#8b5cf6;--pink:#ff5fa2;--green:#5ee3a1;--amber:#ffc857;--danger:#ff6b6b;--border:rgba(255,255,255,.09)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;background:radial-gradient(circle at 10% 10%,rgba(66,232,224,.1),transparent 24%),radial-gradient(circle at 90% 20%,rgba(139,92,246,.14),transparent 30%),var(--bg);color:var(--text);min-height:100vh}
+button{font:inherit}.shell{max-width:1400px;margin:auto;padding:20px}.topbar{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:18px}.brand{display:flex;align-items:center;gap:12px;font-weight:900;letter-spacing:.05em}.brand-dot{width:14px;height:14px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--violet));box-shadow:0 0 24px var(--cyan)}.pill{border:1px solid var(--border);background:rgba(255,255,255,.04);padding:8px 12px;border-radius:999px;color:var(--muted);font-size:13px}
+.hero{padding:38px 0 24px;text-align:center}.eyebrow{color:var(--cyan);text-transform:uppercase;letter-spacing:.2em;font-size:12px;font-weight:800}.hero h1{font-size:clamp(44px,8vw,92px);line-height:.9;margin:14px 0 18px;letter-spacing:-.06em;background:linear-gradient(100deg,#fff 15%,var(--cyan) 45%,#b8a4ff 70%,var(--pink));-webkit-background-clip:text;color:transparent}.hero p{margin:0 auto;max-width:780px;color:#b5c4d5;font-size:clamp(16px,2vw,21px);line-height:1.6}.hero strong{color:#fff}
+.setup{max-width:920px;margin:24px auto;padding:24px;border:1px solid var(--border);background:rgba(13,27,45,.78);backdrop-filter:blur(18px);border-radius:24px}.setup h2{margin:0 0 8px}.setup p{margin:0 0 18px;color:var(--muted)}.interest-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.interest{border:1px solid var(--border);background:var(--panel2);color:var(--text);padding:13px;border-radius:14px;cursor:pointer;transition:.2s}.interest:hover,.interest.active{transform:translateY(-2px);border-color:var(--cyan);box-shadow:0 0 0 1px rgba(66,232,224,.25),0 10px 25px rgba(0,0,0,.2)}.start{display:block;width:100%;margin-top:16px;border:0;border-radius:14px;padding:14px;background:linear-gradient(90deg,var(--cyan),#6da8ff,var(--violet));color:#04111d;font-weight:900;cursor:pointer}.start:disabled{opacity:.45;cursor:not-allowed}
+.app{display:none;grid-template-columns:minmax(0,1fr) 360px;gap:18px;align-items:start}.feed,.mind{border:1px solid var(--border);background:rgba(13,27,45,.78);backdrop-filter:blur(18px);border-radius:24px;overflow:hidden}.section-head{padding:18px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px}.section-head h2{margin:0;font-size:18px}.stage{color:var(--cyan);font-size:12px;font-weight:800}.feed-list{padding:18px;display:grid;gap:16px}.post{border:1px solid var(--border);background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.02));border-radius:18px;padding:18px;transition:.25s}.post:hover{border-color:rgba(255,255,255,.16);transform:translateY(-1px)}.post-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:13px}.topic{font-size:12px;font-weight:900;padding:6px 9px;border-radius:999px;background:rgba(139,92,246,.14);color:#cbbcff;border:1px solid rgba(139,92,246,.25)}.why{font-size:11px;color:var(--muted)}.visual{height:150px;border-radius:14px;margin-bottom:14px;display:grid;place-items:center;font-size:54px;background:radial-gradient(circle at 30% 20%,rgba(66,232,224,.22),transparent 36%),linear-gradient(135deg,#12243a,#1c1740)}.post h3{font-size:20px;margin:0 0 8px}.post p{color:#aebed0;line-height:1.5;margin:0 0 15px}.actions{display:flex;gap:8px;flex-wrap:wrap}.act{border:1px solid var(--border);background:#0b1727;color:var(--text);padding:9px 12px;border-radius:11px;cursor:pointer;transition:.18s}.act:hover{border-color:var(--cyan)}.act.like:hover{color:var(--pink)}.act.share:hover{color:var(--green)}.act.skip:hover{color:var(--amber)}.post.done{opacity:.52;pointer-events:none}.post.done .actions:after{content:'Signal recorded';color:var(--cyan);font-size:12px;align-self:center;margin-left:6px}
+.mind{position:sticky;top:18px}.mind-body{padding:18px}.brain{height:150px;display:grid;place-items:center;position:relative;margin-bottom:8px}.brain-core{width:88px;height:88px;border-radius:36% 55% 42% 58%;background:linear-gradient(135deg,var(--cyan),var(--violet),var(--pink));filter:saturate(1.2);box-shadow:0 0 45px rgba(66,232,224,.24);animation:pulse 2.4s infinite alternate}.brain:before,.brain:after{content:'';position:absolute;border:1px solid rgba(66,232,224,.25);border-radius:50%;width:125px;height:125px;animation:spin 8s linear infinite}.brain:after{width:150px;height:150px;border-color:rgba(139,92,246,.2);animation-direction:reverse;animation-duration:11s}@keyframes spin{to{transform:rotate(360deg)}}@keyframes pulse{to{transform:scale(1.07) rotate(5deg);filter:hue-rotate(25deg)}}.thought{min-height:50px;text-align:center;color:#c7d5e4;font-size:13px;line-height:1.5;margin-bottom:16px}.bars{display:grid;gap:10px}.bar-row{display:grid;grid-template-columns:82px 1fr 36px;align-items:center;gap:9px;font-size:12px}.track{height:8px;background:#07111f;border-radius:99px;overflow:hidden}.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--cyan),var(--violet));transition:.5s}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.metric{border:1px solid var(--border);border-radius:14px;padding:12px;background:rgba(255,255,255,.025)}.metric small{display:block;color:var(--muted);margin-bottom:4px}.metric strong{font-size:20px}.progress-wrap{margin-top:16px}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-bottom:6px}.progress{height:8px;border-radius:99px;background:#07111f;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--green),var(--cyan));transition:.4s}
+.reveal{display:none;margin:18px 0;border:1px solid rgba(255,95,162,.28);background:linear-gradient(135deg,rgba(255,95,162,.1),rgba(139,92,246,.1));border-radius:24px;padding:30px}.reveal h2{font-size:clamp(28px,5vw,48px);margin:0 0 10px}.reveal p{color:#c0ccda;max-width:900px;line-height:1.65}.reveal-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:22px 0}.reveal-card{padding:18px;border-radius:16px;border:1px solid var(--border);background:rgba(7,17,31,.55)}.reveal-card small{color:var(--muted)}.reveal-card strong{display:block;font-size:28px;margin-top:5px}.bubble-btn{border:0;border-radius:14px;padding:13px 18px;background:linear-gradient(90deg,var(--pink),var(--violet));color:white;font-weight:900;cursor:pointer}.note{margin-top:24px;color:var(--muted);font-size:12px;text-align:center}
+@media(max-width:1000px){.app{grid-template-columns:1fr}.mind{position:relative;top:auto}.interest-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:600px){.shell{padding:12px}.topbar{align-items:flex-start;flex-direction:column}.hero{padding-top:20px}.setup{padding:17px}.interest-grid{grid-template-columns:1fr 1fr}.feed-list{padding:12px}.post{padding:14px}.visual{height:120px}.reveal-grid{grid-template-columns:1fr}.bar-row{grid-template-columns:68px 1fr 32px}}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar"><div class="brand"><span class="brand-dot"></span> INSIDE THE FEED</div><div class="pill">Visualizing the Invisible · Interactive AI Simulation</div></header>
+  <section class="hero">
+    <div class="eyebrow">Your feed is not neutral</div>
+    <h1>INSIDE<br>THE FEED</h1>
+    <p><strong>You choose the clicks. The algorithm shapes your world.</strong><br>Interact with a simulated social feed and watch an invisible recommendation system learn what keeps your attention.</p>
+  </section>
+  <section class="setup" id="setup">
+    <h2>Pick 3 interests to seed your feed</h2>
+    <p>This is the only information the algorithm gets at the start. Everything after that comes from your behavior.</p>
+    <div class="interest-grid" id="interestGrid"></div>
+    <button class="start" id="startBtn" disabled>Enter the feed</button>
+  </section>
+
+  <main class="app" id="app">
+    <section class="feed">
+      <div class="section-head"><h2>Your adaptive feed</h2><div class="stage" id="stageLabel">STAGE 1 · EXPLORATION</div></div>
+      <div class="feed-list" id="feedList"></div>
+    </section>
+    <aside class="mind">
+      <div class="section-head"><h2>Algorithm Mind</h2><span class="pill">LIVE</span></div>
+      <div class="mind-body">
+        <div class="brain"><div class="brain-core"></div></div>
+        <div class="thought" id="thought">I am observing. Your first signals will reshape the feed.</div>
+        <div class="bars" id="bars"></div>
+        <div class="metrics">
+          <div class="metric"><small>Diversity</small><strong id="diversity">100%</strong></div>
+          <div class="metric"><small>Bubble risk</small><strong id="bubble">Low</strong></div>
+        </div>
+        <div class="progress-wrap"><div class="progress-label"><span>Signals collected</span><span id="countLabel">0 / 12</span></div><div class="progress"><div id="progressFill"></div></div></div>
+      </div>
+    </aside>
+  </main>
+
+  <section class="reveal" id="reveal">
+    <div class="eyebrow">The invisible became visible</div>
+    <h2>Your clicks trained your world.</h2>
+    <p id="revealText"></p>
+    <div class="reveal-grid">
+      <div class="reveal-card"><small>Strongest learned interest</small><strong id="topInterest">—</strong></div>
+      <div class="reveal-card"><small>Feed diversity</small><strong id="finalDiversity">—</strong></div>
+      <div class="reveal-card"><small>Filter-bubble risk</small><strong id="finalBubble">—</strong></div>
+    </div>
+    <button class="bubble-btn" id="breakBubble">Break My Bubble</button>
+  </section>
+  <div class="note">This is an educational simulation. Real platforms use many more signals, models and objectives.</div>
+</div>
+<script>
+const topics=[
+ {name:'Technology',emoji:'💻'},{name:'Gaming',emoji:'🎮'},{name:'Sports',emoji:'⚽'},{name:'Music',emoji:'🎧'},
+ {name:'Travel',emoji:'✈️'},{name:'Food',emoji:'🍜'},{name:'Science',emoji:'🔬'},{name:'Fitness',emoji:'🏃'},
+ {name:'Movies',emoji:'🎬'},{name:'Finance',emoji:'📈'},{name:'Nature',emoji:'🌿'},{name:'Art',emoji:'🎨'}
+];
+const copy={
+ Technology:['The tiny choices changing how we build with AI','Why recommendation systems know what you may click next','A visual tour of tomorrow’s interfaces'],
+ Gaming:['A speedrunner found a route nobody expected','Why game reward loops are so hard to ignore','The design trick behind your favorite boss fight'],
+ Sports:['The tactical pattern hidden inside a winning move','One chart explains the comeback better than highlights','Why tiny decisions change the whole match'],
+ Music:['The beat pattern your brain predicts before it lands','How producers create a chorus that stays in your head','Three sounds that changed modern pop'],
+ Travel:['A quiet destination that feels unreal at sunrise','Why some cities are better explored without a checklist','A hidden route through a familiar place'],
+ Food:['The science behind the perfect crispy texture','One ingredient, five totally different outcomes','Why aroma changes what you think you taste'],
+ Science:['An invisible force made visible in one experiment','A simple idea hiding inside a complex discovery','The surprising pattern scientists found in messy data'],
+ Fitness:['The habit loop that makes consistency easier','Why recovery can matter more than another hard session','One metric that changes how you train'],
+ Movies:['The camera move that quietly changes the whole scene','Why this ending feels inevitable only after it happens','A color choice that tells the story before dialogue'],
+ Finance:['The invisible psychology behind a risky decision','Why attention can move markets faster than facts','The compounding effect people underestimate'],
+ Nature:['A hidden network beneath the forest floor','The migration map that looks almost impossible','Nature’s quiet feedback loops shape entire ecosystems'],
+ Art:['Why your eye keeps returning to one part of the image','The visual rhythm behind a powerful composition','How contrast makes a flat image feel alive']
+};
+let selected=[];let scores={};let interactions=0;let currentPosts=[];let breakMode=false;
+topics.forEach(t=>scores[t.name]=0);
+const grid=document.getElementById('interestGrid');
+topics.forEach(t=>{const b=document.createElement('button');b.className='interest';b.innerHTML=`${t.emoji} ${t.name}`;b.onclick=()=>{if(selected.includes(t.name)){selected=selected.filter(x=>x!==t.name);b.classList.remove('active')}else if(selected.length<3){selected.push(t.name);b.classList.add('active')}document.getElementById('startBtn').disabled=selected.length!==3};grid.appendChild(b)});
+document.getElementById('startBtn').onclick=()=>{selected.forEach(x=>scores[x]=2);document.getElementById('setup').style.display='none';document.getElementById('app').style.display='grid';renderBars();renderFeed();window.scrollTo({top:document.getElementById('app').offsetTop-12,behavior:'smooth'})};
+function weightedTopics(){let arr=[];topics.forEach(t=>{const w=breakMode?3:Math.max(1,1+scores[t.name]);for(let i=0;i<w;i++)arr.push(t.name)});return arr}
+function pickTopic(exclude=[]){const pool=weightedTopics().filter(x=>!exclude.includes(x));return pool[Math.floor(Math.random()*pool.length)]||topics[Math.floor(Math.random()*topics.length)].name}
+function makePost(topic,i){const t=topics.find(x=>x.name===topic);const lines=copy[topic];return {id:`${interactions}-${i}-${Math.random()}`,topic,emoji:t.emoji,title:lines[(interactions+i)%lines.length],desc:`Recommended because your recent behavior suggests ${topic.toLowerCase()} may keep you engaged. This explanation changes as the model learns.`}}
+function renderFeed(){const list=document.getElementById('feedList');list.innerHTML='';let chosen=[];const count=interactions>=8?4:3;for(let i=0;i<count;i++){let t=pickTopic(breakMode?chosen:[]);chosen.push(t);currentPosts.push(makePost(t,i))}currentPosts=currentPosts.slice(-count);currentPosts.forEach(p=>{const el=document.createElement('article');el.className='post';el.innerHTML=`<div class="post-top"><span class="topic">${p.emoji} ${p.topic}</span><span class="why">ranked for you</span></div><div class="visual">${p.emoji}</div><h3>${p.title}</h3><p>${p.desc}</p><div class="actions"><button class="act like">♥ Like · +2</button><button class="act share">↗ Share · +3</button><button class="act skip">→ Skip · −1</button></div>`;const btns=el.querySelectorAll('button');btns[0].onclick=()=>signal(p,2,'liked',el);btns[1].onclick=()=>signal(p,3,'shared',el);btns[2].onclick=()=>signal(p,-1,'skipped',el);list.appendChild(el)});breakMode=false}
+function signal(post,delta,verb,el){if(interactions>=12)return;scores[post.topic]=Math.max(0,scores[post.topic]+delta);interactions++;el.classList.add('done');const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);const top=sorted[0][0];document.getElementById('thought').textContent=delta>0?`You ${verb} ${post.topic}. I increased its weight. Expect more ${top} and nearby topics.`:`You skipped ${post.topic}. I reduced that signal and will test alternatives.`;updateUI();if(interactions===3||interactions===7||interactions===10)setTimeout(renderFeed,450);if(interactions>=12)setTimeout(showReveal,500)}
+function diversityValue(){const vals=Object.values(scores);const active=vals.filter(v=>v>0);if(!active.length)return 100;const total=vals.reduce((a,b)=>a+b,0)||1;const max=Math.max(...vals);const concentration=max/total;const spread=active.length/topics.length;return Math.max(18,Math.min(100,Math.round((1-concentration)*70+spread*30)))}
+function risk(d){return d>72?'Low':d>48?'Medium':'High'}
+function renderBars(){const bars=document.getElementById('bars');bars.innerHTML='';Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,5).forEach(([name,val])=>{const max=Math.max(1,...Object.values(scores));const row=document.createElement('div');row.className='bar-row';row.innerHTML=`<span>${name}</span><div class="track"><div class="fill" style="width:${Math.round(val/max*100)}%"></div></div><b>${val}</b>`;bars.appendChild(row)})}
+function updateUI(){renderBars();const d=diversityValue();document.getElementById('diversity').textContent=d+'%';document.getElementById('bubble').textContent=risk(d);document.getElementById('countLabel').textContent=`${interactions} / 12`;document.getElementById('progressFill').style.width=`${interactions/12*100}%`;let stage=interactions<4?'STAGE 1 · EXPLORATION':interactions<8?'STAGE 2 · PERSONALIZATION':'STAGE 3 · REINFORCEMENT';document.getElementById('stageLabel').textContent=stage}
+function showReveal(){const sorted=Object.entries(scores).sort((a,b)=>b[1]-a[1]);const d=diversityValue();document.getElementById('topInterest').textContent=sorted[0][0];document.getElementById('finalDiversity').textContent=d+'%';document.getElementById('finalBubble').textContent=risk(d);document.getElementById('revealText').innerHTML=`You gave the simulation <strong>${interactions} behavioral signals</strong>. Likes added weight, shares added even more, and skips reduced it. The feed gradually stopped being a neutral sample and became a mirror of what the algorithm predicted would hold your attention. That is how a <strong>filter bubble</strong> can emerge: not from one dramatic choice, but from many tiny feedback loops.`;const r=document.getElementById('reveal');r.style.display='block';r.scrollIntoView({behavior:'smooth',block:'center'})}
+document.getElementById('breakBubble').onclick=()=>{Object.keys(scores).forEach(k=>scores[k]=1);selected.forEach(k=>scores[k]=2);interactions=0;breakMode=true;document.getElementById('reveal').style.display='none';document.getElementById('thought').textContent='Bubble break activated. I am deliberately widening the topic pool instead of maximizing your strongest preference.';updateUI();renderFeed();document.getElementById('app').scrollIntoView({behavior:'smooth'})};
+</script>
+</body>
+</html>
